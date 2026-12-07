@@ -9,6 +9,12 @@ import game
 import dino , obstacles , ground  
 
 
+is_ducking = False 
+is_jumping = False
+
+jump_y = 0
+jump_speed = 12
+gravity = 0.5
 # ==============================
 # 1. Global Variables
 # ==============================
@@ -17,6 +23,53 @@ import dino , obstacles , ground
 # ==============================
 # 2. Display Function
 # ==============================
+def keyboard(key, x, y):
+    global is_ducking,is_jumping,jump_speed
+
+    key = key.decode("utf-8")
+
+    if key == ' ':
+        if not is_jumping and not is_ducking:
+            is_jumping = True
+            jump_speed = 12
+
+    glutPostRedisplay()
+# down arrow 
+def special(key, x, y):
+    global is_ducking,is_jumping,jump_speed
+    if key == GLUT_KEY_DOWN:
+        is_ducking = True
+        glutPostRedisplay()
+    if key == GLUT_KEY_UP:
+
+        if not is_jumping and not is_ducking:
+            is_jumping = True
+            jump_speed = 12
+
+def special_up(key, x, y):
+    global is_ducking
+    if key == GLUT_KEY_DOWN:
+        is_ducking = False
+        glutPostRedisplay() #refresh screen 
+
+def update(value):
+
+    global jump_y, jump_speed, is_jumping
+
+    if is_jumping:
+
+        jump_y += jump_speed
+        jump_speed -= gravity
+
+        if jump_y <= 0:  #reaches the ground 
+            jump_y = 0
+            jump_speed = 12
+            is_jumping = False
+
+    glutPostRedisplay()
+
+    glutTimerFunc(16, update, 0)
+
 
 def display():
     
@@ -25,7 +78,7 @@ def display():
 
     # Drawing code will come here
     ground.draw_ground()
-    dino.draw_dino(config.DINO_X, config.DINO_Y)
+    dino.draw_dino(config.DINO_X, config.DINO_Y+ jump_y ,is_ducking)
     glutSwapBuffers()
 
 
@@ -67,7 +120,10 @@ def main():
     initialize()
 
     glutDisplayFunc(display)
-
+    glutKeyboardFunc(keyboard)
+    glutSpecialFunc(special)
+    glutSpecialUpFunc(special_up)
+    glutTimerFunc(16, update, 0)
     glutMainLoop()
 
 
@@ -79,68 +135,3 @@ if __name__ == "__main__":
     main()
 
 
-
-
-
-
-# game = g.Game()
-# last = time.perf_counter()
-
-# def display():
-#     glClearColor(0.05, 0.08, 0.15, 1) #color of the game 
-#     glClear(GL_COLOR_BUFFER_BIT)
-#     glLoadIdentity()
-#     r.draw_ground(game.t * game.speed)
-#     for o in game.obstacles:
-#         r.draw_obstacle(o, game.t)
-#     d = game.dino
-#     r.draw_dino(d.x, d.y, d.ducking, game.t)
-#     r.draw_text(20, H - 30, f"Score: {int(game.score)}   Speed: {int(game.speed)}")
-#     if game.state == LOSE:
-#         r.draw_text(W / 2 - 110, H / 2, "CONNECTION LOST - press R")
-#     glutSwapBuffers()
-
-# def update(_):
-#     global last
-#     now = time.perf_counter()
-#     dt = min(now - last, 0.05)       # clamp to avoid jumps after lag
-#     last = now
-#     game.update(dt)
-#     glutPostRedisplay()
-#     glutTimerFunc(16, update, 0)
-
-# def keyboard(key, x, y):
-#     if key == b" ":
-#         if game.state == MENU: game.reset()
-#         else: game.dino.jump()
-#     elif key in (b"r", b"R"): game.reset()
-#     elif key in (b"p", b"P"):
-#         if game.state == PLAYING: game.state = PAUSED
-#         elif game.state == PAUSED: game.state = PLAYING
-#     elif key == b"\x1b": glutLeaveMainLoop()
-
-# def special(key, x, y):
-#     if key == GLUT_KEY_UP: game.dino.jump()
-#     elif key == GLUT_KEY_DOWN: game.dino.ducking = True
-
-# def special_up(key, x, y):
-#     if key == GLUT_KEY_DOWN: game.dino.ducking = False
-
-# def main():
-#     glutInit()
-#     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB)
-#     glutInitWindowSize(WIDTH, HEIGHT)
-#     glutCreateWindow(b"Net Runner Dino")
-#     glMatrixMode(GL_PROJECTION); glLoadIdentity()
-#     gluOrtho2D(0, WIDTH, 0, HEIGHT)
-#     glMatrixMode(GL_MODELVIEW)
-#     glutIgnoreKeyRepeat(1)
-#     glutDisplayFunc(display)
-#     glutKeyboardFunc(keyboard)
-#     glutSpecialFunc(special)
-#     glutSpecialUpFunc(special_up)
-#     glutTimerFunc(16, update, 0)
-#     glutMainLoop()
-
-# if __name__ == "__main__":
-#     main()
