@@ -20,6 +20,15 @@ DINO_W, DINO_H = 45,45
 DINO_DUCK_H = 25
 DINO_DUCK_W = 60
 
+## Abou Ismail
+## obstecls settings
+GROUND_OBS_W, GROUND_OBS_H = 30, 50
+FLYING_OBS_W, FLYING_OBS_H = 45, 25
 
-## obstecls settings 
-# ...
+# ارتفاع العقبة الطائرة اللي المنبطح (ارتفاعه 25) يمر من تحتها والواقف (ارتفاعه 45) يصطدم بها
+FLYING_OBS_DUCK_Y = GROUND_Y + 35
+# ارتفاع العقبة الطائرة الأعلى (للتحليق/القفز)
+FLYING_OBS_HIGH_Y = GROUND_Y + 65
+
+SPAWN_MIN_GAP = 280
+SPAWN_MAX_GAP = 480
